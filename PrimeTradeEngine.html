@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ Prime Trade Engine ⚡</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Particles.js & Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ===== RESET & ROOT ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff00e6;
+      --neon-green: #00ff88;
+      --dark-bg: #0a0a12;
+      --card-bg: rgba(10, 10, 30, 0.85);
+      --border-glow: 0 0 20px rgba(0, 240, 255, 0.3);
+      --text-color: #e0e0ff;
+    }
+
+    body {
+      background: var(--dark-bg);
+      color: var(--text-color);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #particles-js {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 15px;
+      margin-bottom: 25px;
+      box-shadow: var(--border-glow);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .neon-text {
+      font-family: 'Orbitron', monospace;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 20px rgba(0, 240, 255, 0.5), 0 0 40px rgba(0, 240, 255, 0.3);
+      animation: neonPulse 2s ease-in-out infinite;
+    }
+
+    .sub-text {
+      font-size: 12px;
+      color: var(--neon-pink);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+    .status-indicator { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; animation: blink 1s infinite; }
+    .dot.online { background: var(--neon-green); box-shadow: 0 0 15px rgba(0, 255, 136, 0.6); }
+    .status-text { font-size: 14px; font-weight: 600; letter-spacing: 2px; }
+    .time-display { font-family: 'Orbitron', monospace; font-size: 16px; color: var(--neon-cyan); }
+
+    /* ===== SETTINGS BAR (NEW) ===== */
+    .settings-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      border-radius: 15px;
+      padding: 15px 25px;
+      margin-bottom: 25px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--border-glow);
+    }
+
+    .settings-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .settings-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      color: rgba(224, 224, 255, 0.4);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-right: 5px;
+    }
+
+    .settings-btn {
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      color: rgba(224, 224, 255, 0.6);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .settings-btn:hover {
+      background: rgba(0, 240, 255, 0.15);
+      color: #fff;
+    }
+    .settings-btn.active {
+      background: var(--neon-cyan);
+      color: #000;
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    }
+
+    .timer-expiry-box {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 5px 20px 5px 15px;
+      border-radius: 30px;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+    .timer-label {
+      font-size: 11px;
+      color: rgba(224, 224, 255, 0.4);
+      font-family: 'Orbitron', monospace;
+    }
+    .timer-value {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      min-width: 80px;
+      text-align: center;
+      text-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+    .timer-value.urgent {
+      color: #ff0044;
+      text-shadow: 0 0 20px rgba(255, 0, 68, 0.6);
+      animation: blink 0.5s infinite;
+    }
+
+    /* ===== DASHBOARD GRID ===== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: var(--border-glow);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+    }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      letter-spacing: 2px;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ===== ACCOUNT CARD ===== */
+    .account-card { grid-column: span 1; }
+    .account-info {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    .account-info .label { display: block; font-size: 11px; color: rgba(224, 224, 255, 0.5); text-transform: uppercase; letter-spacing: 1px; }
+    .account-info .value { font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 700; display: block; margin-top: 5px; }
+    .neon-green { color: var(--neon-green); text-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+    .profit-positive { color: var(--neon-green); }
+    .profit-negative { color: #ff0044; }
+    .account-progress { margin-top: 10px; }
+    .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); border-radius: 10px; animation: progressPulse 2s ease-in-out infinite; }
+    .progress-label { display: block; font-size: 11px; color: rgba(224,224,255,0.5); margin-top: 5px; text-align: right; }
+
+    /* ===== MARKET CARD ===== */
+    .market-card { grid-column: span 2; }
+    .market-ticker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .ticker-item {
+      background: rgba(0, 240, 255, 0.05);
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.1);
+    }
+    .ticker-item .symbol { font-weight: 600; font-size: 14px; display: block; }
+    .ticker-item .price { font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 700; display: block; margin: 5px 0; }
+    .ticker-item .change { font-size: 12px; font-weight: 600; }
+    .change.positive { color: var(--neon-green); }
+    .change.negative { color: #ff0044; }
+    .chart-container { height: 200px; background: rgba(0,0,0,0.3); border-radius: 10px; border: 1px solid rgba(0, 240, 255, 0.05); position: relative; }
+
+    /* ===== SIGNALS CARD (UPGRADED) ===== */
+    .signals-card { grid-column: span 1; }
+    .signal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .signal-item {
+      display: grid;
+      grid-template-columns: 70px 60px 80px 60px 50px;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(0, 240, 255, 0.03);
+      border-radius: 8px;
+      border-left: 4px solid transparent;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    .signal-item:hover { background: rgba(0, 240, 255, 0.08); }
+    .signal-time { color: rgba(224,224,255,0.4); font-size: 10px; font-family: 'Orbitron', monospace; }
+    .signal-type {
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .signal-type.buy { background: rgba(0, 255, 136, 0.15); color: var(--neon-green); }
+    .signal-type.sell { background: rgba(255, 0, 68, 0.15); color: #ff0044; }
+    .signal-type.hold { background: rgba(255, 255, 0, 0.15); color: #ffdd00; }
+    
+    .signal-trend {
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .signal-trend.up { color: var(--neon-green); }
+    .signal-trend.down { color: #ff0044; }
+    .signal-trend.side { color: #ffdd00; }
+    
+    .signal-pair { font-weight: 600; color: #fff; }
+    .signal-confidence {
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .signal-current {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .signal-current-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .signal-current-label {
+      font-size: 10px;
+      color: rgba(224,224,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .signal-current-value {
+      font-family: 'Orbitron', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .signal-current-value.buy { color: var(--neon-green); }
+    .signal-current-value.sell { color: #ff0044; }
+    .signal-current-value.hold { color: #ffdd00; }
+
+    /* ===== CONTROL CARD ===== */
+    .control-card { grid-column: span 1; }
+    .control-buttons { display: flex; gap: 10px; margin-bottom: 15px; }
+    .btn {
+      flex: 1;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .btn-start { background: linear-gradient(135deg, var(--neon-green), #00cc66); color: #000; }
+    .btn-stop { background: linear-gradient(135deg, #ff0044, #cc0033); color: #fff; }
+    .btn-pause { background: linear-gradient(135deg, #ffdd00, #ccaa00); color: #000; }
+
+    .bot-status { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .status-label { font-size: 12px; color: rgba(224,224,255,0.5); }
+    .status-value { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 16px; }
+    .status-value.idle { color: rgba(224,224,255,0.3); }
+    .status-value.running { color: var(--neon-green); animation: blink 1s infinite; }
+    .status-value.paused { color: #ffdd00; }
+
+    .trade-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-item { text-align: center; padding: 10px; background: rgba(0, 240, 255, 0.05); border-radius: 8px; }
+    .stat-label { display: block; font-size: 11px; color: rgba(224,224,255,0.5); }
+    .stat-value { display: block; font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 700; margin-top: 5px; }
+
+    /* ===== PERFORMANCE CARD ===== */
+    .performance-card { grid-column: span 1; }
+    .performance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .perf-item { text-align: center; padding: 10px; background: rgba(0, 240, 255, 0.03); border-radius: 8px; }
+    .perf-label { display: block; font-size: 11px; color: rgba(224,224,255,0.5); }
+    .perf-value { display: block; font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 700; margin-top: 5px; }
+    .perf-value.green { color: var(--neon-green); }
+    .perf-value.red { color: #ff0044; }
+
+    /* ===== LOGS CARD ===== */
+    .logs-card { grid-column: span 3; }
+    .logs-container {
+      max-height: 150px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+    }
+    .logs-container::-webkit-scrollbar { width: 4px; }
+    .logs-container::-webkit-scrollbar-track { background: transparent; }
+    .logs-container::-webkit-scrollbar-thumb { background: var(--neon-cyan); border-radius: 10px; }
+
+    .log-entry { display: flex; gap: 15px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .log-time { color: rgba(224,224,255,0.3); min-width: 70px; }
+    .log-level { font-weight: 700; min-width: 80px; }
+    .log-level.info { color: var(--neon-cyan); }
+    .log-level.success { color: var(--neon-green); }
+    .log-level.warning { color: #ffdd00; }
+    .log-level.error { color: #ff0044; }
+    .log-message { color: rgba(224,224,255,0.8); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 30px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.1);
+      border-radius: 15px;
+      margin-top: 30px;
+    }
+    .footer-text { font-size: 12px; color: rgba(224,224,255,0.3); letter-spacing: 1px; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes neonPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes progressPulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1200px) { .dashboard-grid { grid-template-columns: repeat(2, 1fr); } .logs-card { grid-column: span 2; } }
+    @media (max-width: 768px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .market-card, .logs-card { grid-column: span 1; }
+      .header { flex-direction: column; gap: 15px; }
+      .control-buttons { flex-direction: column; }
+      .settings-bar { flex-direction: column; align-items: stretch; }
+      .settings-group { justify-content: center; }
+      .timer-expiry-box { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== PARTICLES BACKGROUND ===== -->
+  <div id="particles-js"></div>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <span class="neon-text">⚡ PRIME TRADE ENGINE</span>
+        <span class="sub-text">POWERED BY QUOTEX</span>
+      </div>
+      <div class="status-bar">
+        <div class="status-indicator">
+          <span class="dot online"></span>
+          <span class="status-text">SYSTEM ONLINE</span>
+        </div>
+        <div class="time-display">🕒 <span id="currentTime">--:--:--</span></div>
+      </div>
+    </header>
+
+    <!-- ===== SETTINGS BAR (NEW) ===== -->
+    <div class="settings-bar">
+      <!-- Market Type -->
+      <div class="settings-group">
+        <span class="settings-label">📊 Market</span>
+        <button class="settings-btn active" data-market="all">All</button>
+        <button class="settings-btn" data-market="crypto">Crypto</button>
+        <button class="settings-btn" data-market="forex">Forex</button>
+        <button class="settings-btn" data-market="otc">OTC</button>
+      </div>
+
+      <!-- Timeframe -->
+      <div class="settings-group">
+        <span class="settings-label">⏱️ Timeframe</span>
+        <button class="settings-btn" data-timeframe="5s">5s</button>
+        <button class="settings-btn active" data-timeframe="1m">1m</button>
+        <button class="settings-btn" data-timeframe="5m">5m</button>
+        <button class="settings-btn" data-timeframe="15m">15m</button>
+        <button class="settings-btn" data-timeframe="30m">30m</button>
+        <button class="settings-btn" data-timeframe="1h">1h</button>
+        <button class="settings-btn" data-timeframe="4h">4h</button>
+        <button class="settings-btn" data-timeframe="1d">1d</button>
+      </div>
+
+      <!-- Expiry Timer -->
+      <div class="timer-expiry-box">
+        <span class="timer-label">⏳ Expires In</span>
+        <span class="timer-value" id="timerDisplay">01:00</span>
+      </div>
+    </div>
+
+    <!-- DASHBOARD GRID -->
+    <div class="dashboard-grid">
+
+      <!-- ACCOUNT CARD -->
+      <div class="card account-card">
+        <div class="card-header"><span class="card-title">👤 ACCOUNT</span><span class="card-badge">LIVE</span></div>
+        <div class="account-info">
+          <div><span class="label">Balance</span><span class="value neon-green" id="balance">$1,234.56</span></div>
+          <div><span class="label">Equity</span><span class="value" id="equity">$1,289.90</span></div>
+          <div><span class="label">Today's P/L</span><span class="value profit-positive" id="profit">+$55.34</span></div>
+        </div>
+        <div class="account-progress">
+          <div class="progress-bar"><div class="progress-fill" style="width: 78%"></div></div>
+          <span class="progress-label">78% Target Achieved</span>
+        </div>
+      </div>
+
+      <!-- MARKET CARD -->
+      <div class="card market-card">
+        <div class="card-header"><span class="card-title">📊 MARKET DATA</span><span class="card-badge" id="marketBadge">ALL</span></div>
+        <div class="market-ticker" id="tickerContainer">
+          <div class="ticker-item"><span class="symbol">EUR/USD</span><span class="price" id="m1">1.12345</span><span class="change positive">+0.23%</span></div>
+          <div class="ticker-item"><span class="symbol">BTC/USD</span><span class="price" id="m2">67,234.50</span><span class="change negative">-1.45%</span></div>
+          <div class="ticker-item"><span class="symbol">NZD/USD</span><span class="price" id="m3">0.61234</span><span class="change positive">+0.67%</span></div>
+        </div>
+        <div class="chart-container"><canvas id="liveChart"></canvas></div>
+      </div>
+
+      <!-- SIGNALS CARD (UPGRADED) -->
+      <div class="card signals-card">
+        <div class="card-header"><span class="card-title">📡 LIVE SIGNAL</span><span class="card-badge" id="signalTimeframeBadge">1M</span></div>
+        
+        <!-- Current Signal (Dynamic) -->
+        <div class="signal-current">
+          <div class="signal-current-info">
+            <span class="signal-current-label">Current Signal</span>
+            <span class="signal-current-value buy" id="currentSignalText">BUY</span>
+          </div>
+          <div class="signal-current-info">
+            <span class="signal-current-label">Trend</span>
+            <span style="font-weight:700;font-size:18px;" id="currentTrendText">📈 UPTREND</span>
+          </div>
+          <div class="signal-current-info">
+            <span class="signal-current-label">Pair</span>
+            <span style="font-weight:700;font-size:18px;color:#fff;" id="currentPairText">EUR/USD</span>
+          </div>
+        </div>
+
+        <!-- Signal History -->
+        <div class="signal-list" id="signalList">
+          <div class="signal-item">
+            <span class="signal-time">15:04:32</span>
+            <span class="signal-type buy">BUY</span>
+            <span class="signal-trend up">📈 UP</span>
+            <span class="signal-pair">EUR/USD</span>
+            <span class="signal-confidence">92%</span>
+          </div>
+          <div class="signal-item">
+            <span class="signal-time">14:58:12</span>
+            <span class="signal-type sell">SELL</span>
+            <span class="signal-trend down">📉 DOWN</span>
+            <span class="signal-pair">BTC/USD</span>
+            <span class="signal-confidence">78%</span>
+          </div>
+          <div class="signal-item">
+            <span class="signal-time">14:52:45</span>
+            <span class="signal-type hold">HOLD</span>
+            <span class="signal-trend side">➡️ SIDE</span>
+            <span class="signal-pair">NZD/USD</span>
+            <span class="signal-confidence">65%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROL CARD -->
+      <div class="card control-card">
+        <div class="card-header"><span class="card-title">🎮 BOT CONTROL</span><span class="card-badge">MANUAL</span></div>
+        <div class="control-buttons">
+          <button class="btn btn-start" id="startBtn"><span class="btn-icon">▶</span> START</button>
+          <button class="btn btn-stop" id="stopBtn"><span class="btn-icon">⏹</span> STOP</button>
+          <button class="btn btn-pause" id="pauseBtn"><span class="btn-icon">⏸</span> PAUSE</button>
+        </div>
+        <div class="bot-status"><span class="status-label">Status:</span><span class="status-value idle" id="botStatus">IDLE</span></div>
+        <div class="trade-stats">
+          <div class="stat-item"><span class="stat-label">Trades Today</span><span class="stat-value" id="tradesToday">47</span></div>
+          <div class="stat-item"><span class="stat-label">Win Rate</span><span class="stat-value" id="winRate">68%</span></div>
+        </div>
+      </div>
+
+      <!-- PERFORMANCE CARD -->
+      <div class="card performance-card">
+        <div class="card-header"><span class="card-title">📈 PERFORMANCE</span><span class="card-badge">24H</span></div>
+        <div class="performance-grid">
+          <div class="perf-item"><span class="perf-label">Wins</span><span class="perf-value green" id="wins">32</span></div>
+          <div class="perf-item"><span class="perf-label">Losses</span><span class="perf-value red" id="losses">15</span></div>
+          <div class="perf-item"><span class="perf-label">Profit</span><span class="perf-value green" id="totalProfit">+$234.50</span></div>
+          <div class="perf-item"><span class="perf-label">Win Streak</span><span class="perf-value green" id="winStreak">5</span></div>
+        </div>
+      </div>
+
+      <!-- LOGS CARD -->
+      <div class="card logs-card">
+        <div class="card-header"><span class="card-title">📋 SYSTEM LOGS</span><span class="card-badge">REAL-TIME</span></div>
+        <div class="logs-container" id="logsContainer">
+          <div class="log-entry"><span class="log-time">--:--:--</span><span class="log-level info">[INFO]</span><span class="log-message">Prime Trade Engine initializing...</span></div>
+        </div>
+      </div>
+
+    </div> <!-- end dashboard-grid -->
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span class="footer-text">⚡ PRIME TRADE ENGINE v4.0 | Powered by QUOTEX</span>
+      <span class="footer-text">LATENCY: <span id="latency">12ms</span></span>
+    </footer>
+
+  </div> <!-- end container -->
+
+
+  <!-- ============================================================ -->
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // =========================================
+    // 1. PARTICLES BACKGROUND
+    // =========================================
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: '#00f0ff' },
+        shape: { type: 'circle' },
+        opacity: { value: 0.3, random: true },
+        size: { value: 2, random: true },
+        line_linked: { enable: true, distance: 150, color: '#00f0ff', opacity: 0.15, width: 1 },
+        move: { enable: true, speed: 2, direction: 'none', random: true, straight: false, out_mode: 'out' }
+      },
+      interactivity: { detect_on: 'canvas', events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' } } },
+      retina_detect: true
+    });
+
+    // =========================================
+    // 2. CLOCK
+    // =========================================
+    function updateClock() {
+      document.getElementById('currentTime').textContent = new Date().toTimeString().split(' ')[0];
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // =========================================
+    // 3. CHART
+    // =========================================
+    const ctx = document.getElementById('liveChart').getContext('2d');
+    let chartData = [];
+    const MAX_POINTS = 30;
+    for (let i = 0; i < MAX_POINTS; i++) chartData.push(1.12000 + (Math.random() - 0.5) * 0.01);
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: Array.from({ length: MAX_POINTS }, (_, i) => i),
+        datasets: [{ label: 'EUR/USD', data: chartData, borderColor: '#00f0ff', backgroundColor: 'rgba(0, 240, 255, 0.05)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: true, grid: { color: 'rgba(0, 240, 255, 0.05)', drawBorder: false }, ticks: { color: 'rgba(224,224,255,0.3)', font: { size: 10 } } } }, animation: { duration: 300 } }
+    });
+
+    // =========================================
+    // 4. SETTINGS STATE
+    // =========================================
+    let currentMarket = 'all';
+    let currentTimeframe = '1m';
+    let expirySeconds = 60; // default 1m
+    let timeRemaining = 60;
+    let signalTimer = null;
+
+    const marketPairs = {
+      all: [
+        { symbol: 'EUR/USD', base: 1.12, type: 'forex' },
+        { symbol: 'BTC/USD', base: 67200, type: 'crypto' },
+        { symbol: 'NZD/USD', base: 0.612, type: 'otc' }
+      ],
+      crypto: [
+        { symbol: 'BTC/USD', base: 67200, type: 'crypto' },
+        { symbol: 'ETH/USD', base: 3450, type: 'crypto' },
+        { symbol: 'SOL/USD', base: 175, type: 'crypto' }
+      ],
+      forex: [
+        { symbol: 'EUR/USD', base: 1.12, type: 'forex' },
+        { symbol: 'GBP/USD', base: 1.28, type: 'forex' },
+        { symbol: 'USD/JPY', base: 148.5, type: 'forex' }
+      ],
+      otc: [
+        { symbol: 'NZD/USD', base: 0.612, type: 'otc' },
+        { symbol: 'USD/IDR', base: 15500, type: 'otc' },
+        { symbol: 'EUR/USD', base: 1.12, type: 'otc' }
+      ]
+    };
+
+    const timeframeMap = {
+      '5s': 5, '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400
+    };
+
+    // =========================================
+    // 5. UI SETTINGS BUTTONS
+    // =========================================
+    document.querySelectorAll('.settings-btn[data-market]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.settings-btn[data-market]').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentMarket = this.dataset.market;
+        document.getElementById('marketBadge').textContent = this.textContent.trim().toUpperCase();
+        updateTickers();
+        addLog('info', `Market switched to ${this.textContent.trim()}`);
+      });
+    });
+
+    document.querySelectorAll('.settings-btn[data-timeframe]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.settings-btn[data-timeframe]').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentTimeframe = this.dataset.timeframe;
+        expirySeconds = timeframeMap[currentTimeframe];
+        timeRemaining = expirySeconds;
+        document.getElementById('signalTimeframeBadge').textContent = this.textContent.trim().toUpperCase();
+        updateTimerDisplay();
+        addLog('info', `Timeframe changed to ${this.textContent.trim()}`);
+        generateNewSignal(); // Reset signal on timeframe change
+      });
+    });
+
+    // =========================================
+    // 6. TICKER UPDATE
+    // =========================================
+    function updateTickers() {
+      const pairs = marketPairs[currentMarket] || marketPairs.all;
+      const container = document.getElementById('tickerContainer');
+      container.innerHTML = '';
+      pairs.forEach(p => {
+        const price = (p.base + (Math.random() - 0.5) * p.base * 0.002).toFixed(p.symbol.includes('JPY') ? 2 : 5);
+        const change = ((Math.random() - 0.5) * 2).toFixed(2);
+        const cls = parseFloat(change) >= 0 ? 'positive' : 'negative';
+        const div = document.createElement('div');
+        div.className = 'ticker-item';
+        div.innerHTML = `<span class="symbol">${p.symbol}</span><span class="price">${price}</span><span class="change ${cls}">${change}%</span>`;
+        container.appendChild(div);
+      });
+    }
+
+    // =========================================
+    // 7. SIGNAL GENERATION (DYNAMIC)
+    // =========================================
+    const trends = ['📈 UP', '📉 DOWN', '➡️ SIDE'];
+    const trendClasses = ['up', 'down', 'side'];
+    const signals = ['BUY', 'SELL', 'HOLD'];
+    const signalClasses = ['buy', 'sell', 'hold'];
+
+    function generateNewSignal() {
+      const pairs = marketPairs[currentMarket] || marketPairs.all;
+      const pair = pairs[Math.floor(Math.random() * pairs.length)];
+      const sigIdx = Math.floor(Math.random() * signals.length);
+      const trendIdx = Math.floor(Math.random() * trends.length);
+      const confidence = Math.floor(Math.random() * 30) + 70;
+      const time = new Date().toTimeString().split(' ')[0];
+
+      // Update Current Signal UI
+      const sigText = document.getElementById('currentSignalText');
+      sigText.textContent = signals[sigIdx];
+      sigText.className = 'signal-current-value ' + signalClasses[sigIdx];
+
+      document.getElementById('currentTrendText').textContent = trends[trendIdx];
+      document.getElementById('currentTrendText').style.color = trendIdx === 0 ? '#00ff88' : trendIdx === 1 ? '#ff0044' : '#ffdd00';
+      document.getElementById('currentPairText').textContent = pair.symbol;
+
+      // Add to History
+      const list = document.getElementById('signalList');
+      const item = document.createElement('div');
+      item.className = 'signal-item';
+      item.innerHTML = `
+        <span class="signal-time">${time}</span>
+        <span class="signal-type ${signalClasses[sigIdx]}">${signals[sigIdx]}</span>
+        <span class="signal-trend ${trendClasses[trendIdx]}">${trends[trendIdx]}</span>
+        <span class="signal-pair">${pair.symbol}</span>
+        <span class="signal-confidence">${confidence}%</span>
+      `;
+      list.insertBefore(item, list.firstChild);
+      while (list.children.length > 5) list.removeChild(list.lastChild);
+
+      // Reset timer
+      timeRemaining = expirySeconds;
+      updateTimerDisplay();
+
+      // Log
+      addLog('success', `Signal: ${signals[sigIdx]} ${pair.symbol} | Trend: ${trends[trendIdx]}`);
+    }
+
+    // =========================================
+    // 8. TIMER LOGIC
+    // =========================================
+    function formatTime(seconds) {
+      if (seconds >= 86400) {
+        const d = Math.floor(seconds / 86400);
+        const h = Math.floor((seconds % 86400) / 3600);
+        return `${d}d ${h}h`;
+      }
+      if (seconds >= 3600) {
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        return `${h}h ${m}m`;
+      }
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerDisplay');
+      el.textContent = formatTime(timeRemaining);
+      if (timeRemaining <= 5) el.classList.add('urgent');
+      else el.classList.remove('urgent');
+    }
+
+    function startTimerLoop() {
+      if (signalTimer) clearInterval(signalTimer);
+      signalTimer = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        if (timeRemaining <= 0) {
+          generateNewSignal();
+        }
+      }, 1000);
+    }
+
+    // =========================================
+    // 9. MARKET DATA SIMULATION (for chart)
+    // =========================================
+    function updateMarketData() {
+      const pairs = marketPairs[currentMarket] || marketPairs.all;
+      const tickers = document.querySelectorAll('.ticker-item');
+      // We'll just update the chart with random data
+      const newPrice = 1.12 + (Math.random() - 0.5) * 0.002;
+      chartData.push(newPrice);
+      if (chartData.length > MAX_POINTS) chartData.shift();
+      chart.data.datasets[0].data = chartData;
+      chart.update('none');
+    }
+    setInterval(updateMarketData, 2000);
+
+    // =========================================
+    // 10. LOGS
+    // =========================================
+    const logMessages = [
+      'Analyzing market conditions...', 'RSI indicator calculated: 65.4',
+      'MACD crossover detected', 'Trade executed successfully', 'Profit: +$5.40',
+      'High volatility warning', 'Strategy updated', 'Order placed successfully',
+      'Price target reached', 'Stop loss triggered'
+    ];
+
+    function addLog(level, msg) {
+      const container = document.getElementById('logsContainer');
+      const time = new Date().toTimeString().split(' ')[0];
+      const message = msg || logMessages[Math.floor(Math.random() * logMessages.length)];
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `<span class="log-time">${time}</span><span class="log-level ${level}">[${level.toUpperCase()}]</span><span class="log-message">${message}</span>`;
+      container.appendChild(entry);
+      container.scrollTop = container.scrollHeight;
+      while (container.children.length > 50) container.removeChild(container.firstChild);
+    }
+
+    // =========================================
+    // 11. BOT CONTROL
+    // =========================================
+    let botRunning = false, botPaused = false;
+    const statusEl = document.getElementById('botStatus');
+
+    document.getElementById('startBtn').addEventListener('click', function() {
+      botRunning = true; botPaused = false;
+      statusEl.textContent = 'RUNNING'; statusEl.className = 'status-value running';
+      addLog('success', 'Prime Trade Engine started successfully!');
+      this.style.opacity = '0.5';
+      if (!signalTimer) startTimerLoop();
+    });
+    document.getElementById('stopBtn').addEventListener('click', function() {
+      botRunning = false; botPaused = false;
+      statusEl.textContent = 'IDLE'; statusEl.className = 'status-value idle';
+      addLog('error', 'Prime Trade Engine stopped');
+      document.getElementById('startBtn').style.opacity = '1';
+      if (signalTimer) { clearInterval(signalTimer); signalTimer = null; }
+    });
+    document.getElementById('pauseBtn').addEventListener('click', function() {
+      if (botRunning) {
+        botPaused = !botPaused;
+        if (botPaused) {
+          statusEl.textContent = 'PAUSED'; statusEl.className = 'status-value paused';
+          addLog('warning', 'Prime Trade Engine paused');
+          if (signalTimer) { clearInterval(signalTimer); signalTimer = null; }
+        } else {
+          statusEl.textContent = 'RUNNING'; statusEl.className = 'status-value running';
+          addLog('success', 'Prime Trade Engine resumed');
+          if (!signalTimer) startTimerLoop();
+        }
+      }
+    });
+
+    // =========================================
+    // 12. PERFORMANCE & ACCOUNT UPDATES
+    // =========================================
+    function updatePerformance() {
+      const wins = Math.floor(Math.random() * 10) + 25;
+      const losses = Math.floor(Math.random() * 8) + 10;
+      const profit = (Math.random() * 300 - 50).toFixed(2);
+      const streak = Math.floor(Math.random() * 6) + 1;
+      const winRate = Math.round((wins / (wins + losses)) * 100);
+      document.getElementById('wins').textContent = wins;
+      document.getElementById('losses').textContent = losses;
+      document.getElementById('totalProfit').textContent = (profit >= 0 ? '+$' : '-$') + Math.abs(profit);
+      document.getElementById('winStreak').textContent = streak;
+      document.getElementById('winRate').textContent = winRate + '%';
+      document.getElementById('tradesToday').textContent = wins + losses;
+    }
+    setInterval(updatePerformance, 8000);
+
+    function updateAccount() {
+      const balance = (1200 + (Math.random() - 0.5) * 100).toFixed(2);
+      const equity = (parseFloat(balance) + (Math.random() - 0.5) * 50).toFixed(2);
+      const profit = (parseFloat(equity) - 1200).toFixed(2);
+      document.getElementById('balance').textContent = '$' + balance;
+      document.getElementById('equity').textContent = '$' + equity;
+      const profitEl = document.getElementById('profit');
+      if (profit >= 0) { profitEl.textContent = '+$' + profit; profitEl.className = 'value profit-positive'; }
+      else { profitEl.textContent = '-$' + Math.abs(profit); profitEl.className = 'value profit-negative'; }
+    }
+    setInterval(updateAccount, 5000);
+
+    // =========================================
+    // 13. LATENCY & FINAL INIT
+    // =========================================
+    setInterval(() => { document.getElementById('latency').textContent = (Math.floor(Math.random() * 20) + 5) + 'ms'; }, 3000);
+
+    // Initialization
+    addLog('info', 'Prime Trade Engine initializing...');
+    addLog('success', 'Connected to Quotex API');
+    addLog('info', 'Waiting for signals...');
+    updateTickers();
+    generateNewSignal(); // First signal
+    startTimerLoop(); // Start timer
+  </script>
+</body>
+</html>
